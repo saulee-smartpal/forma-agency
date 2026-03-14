@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FORMA — Personal Branding Agency</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    /* ─── Reset & Tokens ───────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #050505;
+      --surface:   #0d0d0d;
+      --border:    #1a1a1a;
+      --muted:     #2a2a2a;
+      --fg:        #f0ece4;
+      --fg-dim:    #7a7570;
+      --accent:    #c9a96e;
+      --accent-lt: #e8d5b0;
+
+      --font-serif:   'Playfair Display', Georgia, serif;
+      --font-sans:    'Inter', system-ui, sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+
+      --hero-title:   clamp(4rem, 11vw, 10.5rem);
+      --h2:           clamp(2.8rem, 6vw, 6rem);
+      --h3:           clamp(1.6rem, 3vw, 2.8rem);
+      --body:         clamp(0.95rem, 1.2vw, 1.1rem);
+      --label:        clamp(0.65rem, 0.9vw, 0.78rem);
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out:   cubic-bezier(0.45, 0, 0.55, 1);
+
+      --max-w: 1440px;
+      --gutter: clamp(1.5rem, 5vw, 5rem);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: var(--body);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    img { display: block; width: 100%; object-fit: cover; }
+
+    /* ─── Scrollbar ────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+    /* ─── Cursor ───────────────────────────────────────────────────── */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s var(--ease-out-expo), height 0.3s var(--ease-out-expo), opacity 0.3s;
+      mix-blend-mode: difference;
+    }
+    .cursor.expand { width: 52px; height: 52px; }
+
+    /* ─── Nav ──────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.75rem var(--gutter);
+      mix-blend-mode: difference;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: var(--fg);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-sans);
+      font-size: var(--label);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg);
+      text-decoration: none;
+      opacity: 0.65;
+      transition: opacity 0.25s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    /* ─── Hero ─────────────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100svh;
+      min-height: 600px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    /* Video / cinematic background */
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0a0a0a 0%, #111 50%, #090909 100%);
+    }
+    .hero-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(201,169,110,0.07) 0%, transparent 60%),
+        linear-gradient(to bottom, rgba(5,5,5,0.25) 0%, rgba(5,5,5,0.85) 100%);
+    }
+
+    /* Placeholder grid lines (architectural feel) */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 40%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 var(--gutter);
+      max-width: var(--max-w);
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-sans);
+      font-size: var(--label);
+      font-weight: 500;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      opacity: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: var(--hero-title);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      overflow: hidden;
+    }
+
+    .hero-title .line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-title .line span {
+      display: block;
+      transform: translateY(110%);
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      margin-top: 2.5rem;
+      font-size: clamp(0.85rem, 1.1vw, 1rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--fg-dim);
+      max-width: 420px;
+      margin-inline: auto;
+      opacity: 0;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      z-index: 2;
+      opacity: 0;
+    }
+
+    .scroll-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.7; }
+      50% { transform: scaleY(0.4); opacity: 0.2; }
+    }
+
+    /* ─── Section Shared ───────────────────────────────────────────── */
+    section {
+      padding: clamp(5rem, 12vw, 10rem) var(--gutter);
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: var(--label);
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 3rem;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .max-w { max-width: var(--max-w); margin-inline: auto; }
+
+    /* ─── About / Manifesto ────────────────────────────────────────── */
+    #manifesto {
+      border-top: 1px solid var(--border);
+    }
+
+    .manifesto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(3rem, 8vw, 8rem);
+      align-items: end;
+    }
+
+    @media (max-width: 768px) { .manifesto-grid { grid-template-columns: 1fr; } }
+
+    .manifesto-heading {
+      font-family: var(--font-serif);
+      font-size: var(--h2);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .manifesto-heading em { font-style: italic; color: var(--accent); }
+
+    .manifesto-body p {
+      color: var(--fg-dim);
+      font-weight: 300;
+      line-height: 1.85;
+      margin-bottom: 1.5rem;
+    }
+
+    .manifesto-body p:last-child { margin-bottom: 0; }
+
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: var(--label);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--fg);
+      text-decoration: none;
+      margin-top: 2.5rem;
+      transition: gap 0.3s var(--ease-out-expo), color 0.2s;
+    }
+
+    .text-link::after {
+      content: '→';
+      font-size: 1.1em;
+      transition: transform 0.3s var(--ease-out-expo);
+    }
+
+    .text-link:hover { color: var(--accent); gap: 1.1rem; }
+    .text-link:hover::after { transform: translateX(4px); }
+
+    /* ─── Showcase / Gallery ───────────────────────────────────────── */
+    #showcase {
+      padding-bottom: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .showcase-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .showcase-title {
+      font-family: var(--font-serif);
+      font-size: var(--h2);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    /* Horizontal scroll track */
+    .scroll-track-wrapper {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      cursor: grab;
+      padding-bottom: clamp(3rem, 8vw, 6rem);
+    }
+    .scroll-track-wrapper::-webkit-scrollbar { display: none; }
+    .scroll-track-wrapper:active { cursor: grabbing; }
+
+    .scroll-track {
+      display: flex;
+      gap: 1.5rem;
+      width: max-content;
+      padding-right: var(--gutter);
+    }
+
+    .monograph-card {
+      position: relative;
+      flex: 0 0 auto;
+      width: clamp(240px, 28vw, 400px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.4s;
+    }
+
+    .monograph-card:hover { border-color: var(--accent); }
+
+    .monograph-card:nth-child(even) { margin-top: 3rem; }
+    .monograph-card:nth-child(3n) { margin-top: 1.5rem; }
+
+    .card-image {
+      aspect-ratio: 3/4;
+      background: var(--muted);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Placeholder image with gradient + number */
+    .card-image::before {
+      content: attr(data-index);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 6rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.04);
+      z-index: 1;
+    }
+
+    .card-image .img-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.8s var(--ease-out-expo);
+    }
+
+    .monograph-card:hover .img-bg { transform: scale(1.06); }
+
+    .card-image .img-bg:nth-child(1) {
+      background: linear-gradient(135deg, #1a1410 0%, #2d2418 100%);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, transparent 50%);
+      z-index: 2;
+    }
+
+    .card-body {
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+
+    .card-category {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .card-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .card-desc {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--fg-dim);
+      font-weight: 300;
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      border: 1px solid var(--border);
+      padding: 0.3em 0.8em;
+    }
+
+    /* ─── Stats / Proof of Influence ──────────────────────────────── */
+    #proof {
+      border-top: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 70% 80% at 50% 0%, rgba(201,169,110,0.04) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    .proof-title {
+      font-family: var(--font-serif);
+      font-size: var(--h2);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin-bottom: clamp(3rem, 8vw, 6rem);
+    }
+
+    .proof-title em { font-style: italic; color: var(--accent); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-item {
+      padding: clamp(2rem, 5vw, 3.5rem);
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+    }
+
+    .stat-item:last-child { border-right: none; }
+    .stat-item:hover { background: var(--surface); }
+
+    .stat-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.6s var(--ease-out-expo);
+    }
+
+    .stat-item:hover::after { width: 100%; }
+
+    .stat-number {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--fg);
+      display: flex;
+      align-items: baseline;
+      gap: 0.2rem;
+    }
+
+    .stat-unit {
+      font-family: var(--font-sans);
+      font-size: clamp(1rem, 1.8vw, 1.6rem);
+      font-weight: 300;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      margin-top: 0.85rem;
+      font-size: var(--label);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+    }
+
+    .stat-desc {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 300;
+      line-height: 1.5;
+      color: #555;
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-item:nth-child(2n) { border-right: none; }
+      .stat-item:nth-child(n+3) { border-top: 1px solid var(--border); }
+    }
+
+    /* ─── Philosophy / Quote ───────────────────────────────────────── */
+    #philosophy {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding-block: clamp(7rem, 16vw, 14rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .philosophy-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-serif);
+      font-size: clamp(8rem, 20vw, 22rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.03);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .philosophy-content { position: relative; z-index: 1; }
+
+    .philosophy-quote {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 4.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 900px;
+      margin-inline: auto;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .philosophy-quote em { font-style: italic; color: var(--accent); }
+
+    .philosophy-attribution {
+      margin-top: 3rem;
+      font-size: var(--label);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      opacity: 0;
+    }
+
+    .philosophy-attribution span { color: var(--accent); }
+
+    /* ─── Process ──────────────────────────────────────────────────── */
+    #process {
+      border-top: 1px solid var(--border);
+    }
+
+    .process-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: end;
+      margin-bottom: clamp(3rem, 8vw, 6rem);
+    }
+
+    @media (max-width: 768px) { .process-header { grid-template-columns: 1fr; } }
+
+    .process-title {
+      font-family: var(--font-serif);
+      font-size: var(--h2);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .process-intro {
+      color: var(--fg-dim);
+      font-weight: 300;
+      line-height: 1.8;
+      align-self: end;
+    }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .step {
+      padding: 2.5rem 2rem;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    .step:last-child { border-right: none; }
+
+    .step-num {
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .step-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .step-desc {
+      font-size: 0.85rem;
+      color: var(--fg-dim);
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .process-steps { grid-template-columns: 1fr; }
+      .step { border-right: none; border-bottom: 1px solid var(--border); }
+      .step:last-child { border-bottom: none; }
+    }
+
+    /* ─── CTA ──────────────────────────────────────────────────────── */
+    #cta {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-bg-accent {
+      position: absolute;
+      top: -40%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(ellipse at center, rgba(201,169,110,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-content { position: relative; z-index: 1; }
+
+    .cta-eyebrow {
+      font-size: var(--label);
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+
+    .cta-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 7vw, 7rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+    }
+
+    .cta-title em { font-style: italic; color: var(--accent); }
+
+    .cta-sub {
+      font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+      font-weight: 300;
+      color: var(--fg-dim);
+      max-width: 420px;
+      margin-inline: auto;
+      margin-bottom: 3.5rem;
+      line-height: 1.8;
+    }
+
+    /* Form */
+    .cta-form {
+      display: flex;
+      gap: 0;
+      max-width: 520px;
+      margin-inline: auto;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 520px) {
+      .cta-form { flex-direction: column; }
+      .cta-form input, .cta-form button { width: 100%; }
+    }
+
+    .cta-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 1.15rem 1.5rem;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+
+    .cta-form input::placeholder { color: var(--fg-dim); }
+
+    .cta-form button {
+      flex: 0 0 auto;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 1.15rem 2rem;
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .cta-form button:hover {
+      background: var(--accent-lt);
+      transform: translateX(2px);
+    }
+
+    .cta-note {
+      margin-top: 1.5rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      opacity: 0.5;
+    }
+
+    /* ─── Footer ───────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+    }
+
+    .footer-copy {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--fg-dim);
+      opacity: 0.45;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      text-decoration: none;
+      opacity: 0.45;
+      transition: opacity 0.2s;
+    }
+    .footer-links a:hover { opacity: 1; }
+
+    /* ─── Reveal Utility ───────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+    }
+
+    /* Stagger children */
+    .stagger-children > * { opacity: 0; transform: translateY(24px); }
+
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+
+  <!-- ── Nav ─────────────────────────────────────────── -->
+  <nav>
+    <a href="#" class="nav-logo">Forma</a>
+    <ul class="nav-links">
+      <li><a href="#manifesto">Philosophy</a></li>
+      <li><a href="#showcase">Work</a></li>
+      <li><a href="#proof">Impact</a></li>
+      <li><a href="#cta">Apply</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── Hero ────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-media">
+      <!--
+        Drop a <video> here for cinematic background:
+        <video autoplay muted loop playsinline>
+          <source src="your-video.mp4" type="video/mp4">
+        </video>
+      -->
+    </div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Personal Branding Agency · Est. MMXXIII</p>
+
+      <h1 class="hero-title">
+        <span class="line"><span>We Build</span></span>
+        <span class="line"><span><em>Icons.</em></span></span>
+      </h1>
+
+      <p class="hero-sub">
+        Architecting the identities of those who refuse to be ordinary.
+      </p>
+    </div>
+
+    <div class="hero-scroll-hint" id="scrollHint">
+      <span class="scroll-label">Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ── Manifesto ────────────────────────────────────── -->
+  <section id="manifesto">
+    <div class="max-w">
+      <div class="manifesto-grid">
+        <div>
+          <span class="section-label reveal">Manifesto</span>
+          <h2 class="manifesto-heading reveal">
+            Your name<br>is a<br><em>currency.</em>
+          </h2>
+        </div>
+        <div class="manifesto-body reveal">
+          <p>
+            In a world saturated with noise, the rarest asset isn't talent — it's
+            <strong style="color:var(--fg); font-weight:500;">recognition</strong>.
+            FORMA exists for the few who understand that personal brand is not vanity.
+            It is leverage.
+          </p>
+          <p>
+            We work exclusively with founders, executives, and cultural figures to
+            engineer reputations that command rooms before you enter them. We craft
+            the narrative. We architect the presence. We engineer the legacy.
+          </p>
+          <a href="#cta" class="text-link">Request an Invite</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Showcase ─────────────────────────────────────── -->
+  <section id="showcase">
+    <div class="max-w">
+      <div class="showcase-header">
+        <h2 class="showcase-title reveal">
+          Client<br>Monographs
+        </h2>
+        <span class="section-label reveal">Selected Work · 2023–2025</span>
+      </div>
+    </div>
+
+    <div class="scroll-track-wrapper" id="scrollTrack">
+      <div class="scroll-track">
+
+        <article class="monograph-card">
+          <div class="card-image" data-index="I">
+            <div class="img-bg" style="background:linear-gradient(160deg,#1c1408 0%,#3a2c14 100%)"></div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <p class="card-category">Founder · Tech</p>
+            <h3 class="card-name">Elena Vasquez</h3>
+            <p class="card-desc">From stealth startup to globally recognized voice in AI governance.</p>
+            <span class="card-tag">Valuation ↑ 3.2×</span>
+          </div>
+        </article>
+
+        <article class="monograph-card">
+          <div class="card-image" data-index="II">
+            <div class="img-bg" style="background:linear-gradient(160deg,#0d1a1a 0%,#152d2a 100%)"></div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <p class="card-category">Executive · Finance</p>
+            <h3 class="card-name">Marcus Osei</h3>
+            <p class="card-desc">Repositioned from CFO to thought leader across three continents.</p>
+            <span class="card-tag">Reach ↑ 840K</span>
+          </div>
+        </article>
+
+        <article class="monograph-card">
+          <div class="card-image" data-index="III">
+            <div class="img-bg" style="background:linear-gradient(160deg,#1a0d1a 0%,#2d1530 100%)"></div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <p class="card-category">Creative Director</p>
+            <h3 class="card-name">Mia Fontaine</h3>
+            <p class="card-desc">A design icon redefined — from agency talent to cultural institution.</p>
+            <span class="card-tag">Media Value ×5</span>
+          </div>
+        </article>
+
+        <article class="monograph-card">
+          <div class="card-image" data-index="IV">
+            <div class="img-bg" style="background:linear-gradient(160deg,#0d0f1a 0%,#151828 100%)"></div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <p class="card-category">Author · Speaker</p>
+            <h3 class="card-name">Rajan Mehta</h3>
+            <p class="card-desc">NYT bestseller architected through strategic positioning and media narrative.</p>
+            <span class="card-tag">Keynote Fee ↑ 400%</span>
+          </div>
+        </article>
+
+        <article class="monograph-card">
+          <div class="card-image" data-index="V">
+            <div class="img-bg" style="background:linear-gradient(160deg,#1a1510 0%,#2e261a 100%)"></div>
+            <div class="card-overlay"></div>
+          </div>
+          <div class="card-body">
+            <p class="card-category">Investor · Operator</p>
+            <h3 class="card-name">Serena Cole</h3>
+            <p class="card-desc">Transformed a private network into a public-facing authority in venture.</p>
+            <span class="card-tag">Deal Flow ↑ 6×</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Proof of Influence ───────────────────────────── -->
+  <section id="proof">
+    <div class="max-w">
+      <span class="section-label reveal" style="display:block; text-align:center; justify-content:center; margin-inline:auto;">Proof of Influence</span>
+      <h2 class="proof-title reveal">
+        Results that<br><em>speak first.</em>
+      </h2>
+
+      <div class="stats-grid">
+
+        <div class="stat-item reveal">
+          <div class="stat-number">
+            <span class="stat-val" data-target="94">0</span>
+            <span class="stat-unit">%</span>
+          </div>
+          <p class="stat-label">Global Reach</p>
+          <p class="stat-desc">Of clients expand into new international markets within 18 months</p>
+        </div>
+
+        <div class="stat-item reveal">
+          <div class="stat-number">
+            <span class="stat-val" data-target="4.7">0</span>
+            <span class="stat-unit">×</span>
+          </div>
+          <p class="stat-label">Market Value</p>
+          <p class="stat-desc">Average increase in personal valuation — board seats, deal flow, media</p>
+        </div>
+
+        <div class="stat-item reveal">
+          <div class="stat-number">
+            <span class="stat-val" data-target="2200">0</span>
+            <span class="stat-unit">+</span>
+          </div>
+          <p class="stat-label">Network Strength</p>
+          <p class="stat-desc">Tier-1 connections added per client across media, capital, and culture</p>
+        </div>
+
+        <div class="stat-item reveal">
+          <div class="stat-number">
+            <span class="stat-val" data-target="38">0</span>
+            <span class="stat-unit"> </span>
+          </div>
+          <p class="stat-label">Iconic Profiles Built</p>
+          <p class="stat-desc">Clients who have become defining voices in their respective domains</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Philosophy / Quote ───────────────────────────── -->
+  <section id="philosophy">
+    <div class="philosophy-bg-text" aria-hidden="true">FORMA</div>
+    <div class="philosophy-content max-w">
+      <blockquote class="philosophy-quote" id="philosophyQuote">
+        "Perception is not a soft skill — it is the <em>hardest</em> competitive advantage you will ever build."
+      </blockquote>
+      <p class="philosophy-attribution" id="philosophyAttr">
+        — The FORMA Principle · <span>Chapter I</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Process ──────────────────────────────────────── -->
+  <section id="process">
+    <div class="max-w">
+      <div class="process-header">
+        <h2 class="process-title reveal">
+          How we<br>build<br>a legacy.
+        </h2>
+        <p class="process-intro reveal">
+          A four-phase methodology refined across eight industries.
+          Meticulous. Deliberate. Irreversible.
+        </p>
+      </div>
+
+      <div class="process-steps stagger-children">
+        <div class="step">
+          <p class="step-num">01 — Audit</p>
+          <h3 class="step-title">Signal Mapping</h3>
+          <p class="step-desc">We dissect every existing signal — digital footprint, media coverage, peer perception — to find the gap between who you are and who the world thinks you are.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">02 — Architecture</p>
+          <h3 class="step-title">Identity Design</h3>
+          <p class="step-desc">We construct your brand architecture: positioning thesis, visual language, voice codex, and the core narrative that becomes your gravitational center.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">03 — Amplify</p>
+          <h3 class="step-title">Presence Engineering</h3>
+          <p class="step-desc">Targeted placement in Tier-1 media, curated speaking platforms, and a network strategy that puts you in rooms before you ask for the door.</p>
+        </div>
+        <div class="step">
+          <p class="step-num">04 — Sustain</p>
+          <h3 class="step-title">Legacy Calibration</h3>
+          <p class="step-desc">Continuous monitoring, reputation defense, and strategic evolution. Your brand is never static. Neither are we.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ──────────────────────────────────────────── -->
+  <section id="cta">
+    <div class="cta-bg-accent"></div>
+    <div class="cta-content max-w">
+      <p class="cta-eyebrow reveal">Exclusive Access</p>
+      <h2 class="cta-title reveal">
+        Are you<br>ready to<br>become <em>iconic?</em>
+      </h2>
+      <p class="cta-sub reveal">
+        We accept twelve new clients per year. Inquiries are reviewed personally.
+        Anonymity guaranteed.
+      </p>
+
+      <form class="cta-form reveal" onsubmit="handleSubmit(event)">
+        <input type="email" placeholder="your@email.com" required aria-label="Email address" />
+        <button type="submit">Request an Invite</button>
+      </form>
+      <p class="cta-note reveal">No newsletters. No spam. One conversation.</p>
+    </div>
+  </section>
+
+  <!-- ── Footer ───────────────────────────────────────── -->
+  <footer>
+    <span class="footer-logo">Forma</span>
+    <p class="footer-copy">© 2025 FORMA Agency. All rights reserved.</p>
+    <ul class="footer-links">
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Terms</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </footer>
+
+  <!-- ── Scripts ──────────────────────────────────────── -->
+  <script>
+    /* ── Cursor ─────────────────────────────────────── */
+    const cursor = document.getElementById('cursor');
+    let mx = -100, my = -100, cx = -100, cy = -100;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    ;(function animateCursor() {
+      cx += (mx - cx) * 0.12;
+      cy += (my - cy) * 0.12;
+      cursor.style.left = cx + 'px';
+      cursor.style.top  = cy + 'px';
+      requestAnimationFrame(animateCursor);
+    })();
+
+    document.querySelectorAll('a, button, .monograph-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+    });
+
+    /* ── Horizontal drag scroll ─────────────────────── */
+    const track = document.getElementById('scrollTrack');
+    let isDown = false, startX, scrollLeft;
+
+    track.addEventListener('mousedown', e => {
+      isDown = true;
+      startX = e.pageX - track.offsetLeft;
+      scrollLeft = track.scrollLeft;
+    });
+    track.addEventListener('mouseleave', () => isDown = false);
+    track.addEventListener('mouseup', () => isDown = false);
+    track.addEventListener('mousemove', e => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - track.offsetLeft;
+      track.scrollLeft = scrollLeft - (x - startX) * 1.2;
+    });
+
+    /* ── GSAP Animations ────────────────────────────── */
+    window.addEventListener('load', () => {
+      if (typeof gsap === 'undefined') {
+        // CSS fallback if GSAP fails to load
+        document.querySelectorAll('.hero-title .line span').forEach(el => {
+          el.style.transform = 'none';
+        });
+        document.querySelector('.hero-eyebrow').style.opacity = '1';
+        document.querySelector('.hero-sub').style.opacity = '1';
+        document.getElementById('scrollHint').style.opacity = '1';
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+        return;
+      }
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      /* Hero entrance */
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+      tl.to('.hero-eyebrow', { opacity: 1, duration: 1, delay: 0.3 })
+        .to('.hero-title .line span', {
+          y: '0%',
+          duration: 1.2,
+          stagger: 0.12,
+          ease: 'power4.out'
+        }, '-=0.7')
+        .to('.hero-sub', { opacity: 1, duration: 1 }, '-=0.6')
+        .to('#scrollHint', { opacity: 1, duration: 0.8 }, '-=0.5');
+
+      /* Generic scroll reveals */
+      gsap.utils.toArray('.reveal').forEach(el => {
+        gsap.fromTo(el,
+          { opacity: 0, y: 35 },
+          {
+            opacity: 1, y: 0,
+            duration: 1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+      });
+
+      /* Stagger children (process steps) */
+      gsap.utils.toArray('.stagger-children').forEach(container => {
+        const children = container.children;
+        gsap.fromTo(children,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: container,
+              start: 'top 80%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+      });
+
+      /* Philosophy quote fade */
+      gsap.to('#philosophyQuote', {
+        opacity: 1, y: 0,
+        duration: 1.4,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#philosophy',
+          start: 'top 65%',
+        }
+      });
+
+      gsap.to('#philosophyAttr', {
+        opacity: 1,
+        duration: 1,
+        delay: 0.5,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '#philosophy',
+          start: 'top 60%',
+        }
+      });
+
+      /* Counter animation for stats */
+      gsap.utils.toArray('.stat-val').forEach(el => {
+        const target = parseFloat(el.dataset.target);
+        const isDecimal = String(target).includes('.');
+
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 85%',
+          once: true,
+          onEnter: () => {
+            gsap.to({ val: 0 }, {
+              val: target,
+              duration: 2,
+              ease: 'power2.out',
+              onUpdate: function() {
+                el.textContent = isDecimal
+                  ? this.targets()[0].val.toFixed(1)
+                  : Math.round(this.targets()[0].val).toLocaleString();
+              }
+            });
+          }
+        });
+      });
+
+      /* Parallax on hero grid */
+      gsap.to('.hero-grid', {
+        y: '20%',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+
+      /* Showcase cards entrance */
+      gsap.fromTo('.monograph-card',
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1, y: 0,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#showcase',
+            start: 'top 75%',
+          }
+        }
+      );
+    });
+
+    /* ── Form submit ────────────────────────────────── */
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const input = e.target.querySelector('input');
+      btn.textContent = 'Received.';
+      btn.style.background = '#2d3a2d';
+      btn.style.color = '#7dab7d';
+      input.disabled = true;
+      btn.disabled = true;
+    }
+  </script>
+</body>
+</html>
